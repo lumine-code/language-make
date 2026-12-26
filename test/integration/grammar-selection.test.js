@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 // A make shebang and the conventional filename resolve to the same parser.
 
 describe("Makefile grammar selection", () => {
@@ -8,15 +10,15 @@ describe("Makefile grammar selection", () => {
   it("prefers the Tree-sitter grammar for a make shebang", () => {
     const grammar = lumine.grammars.selectGrammar("Makefile", "#!/usr/bin/make -f\nall:\n\techo\n");
 
-    expect(grammar.scopeName).toBe("source.makefile");
-    expect(grammar.constructor.name).toBe("TreeSitterGrammar");
+    assert.equal(grammar.scopeName, "source.makefile");
+    assert.equal(grammar.constructor.name, "TreeSitterGrammar");
   });
 
   it("prefers the Tree-sitter grammar for an ordinary makefile", () => {
     const grammar = lumine.grammars.selectGrammar("Makefile", "all:\n\techo\n");
 
-    expect(grammar.scopeName).toBe("source.makefile");
-    expect(grammar.constructor.name).toBe("TreeSitterGrammar");
+    assert.equal(grammar.scopeName, "source.makefile");
+    assert.equal(grammar.constructor.name, "TreeSitterGrammar");
   });
 
   it("recognizes exact Make interpreters in extensionless executables", () => {
@@ -27,9 +29,11 @@ describe("Makefile grammar selection", () => {
       "#!/usr/bin/env -S make -f",
       "#!/usr/bin/env.exe -S make -f",
     ])
-      expect(lumine.grammars.selectGrammar("executable", text).scopeName)
-        .withContext(text)
-        .toBe("source.makefile");
+      assert.equal(
+        lumine.grammars.selectGrammar("executable", text).scopeName,
+        "source.makefile",
+        text,
+      );
   });
 
   it("rejects Make names in wrapper names or other interpreter arguments", () => {
@@ -40,8 +44,10 @@ describe("Makefile grammar selection", () => {
       "#!/usr/bin/make-wrapper -f",
       "#!/usr/bin/make -fake",
     ])
-      expect(lumine.grammars.selectGrammar("executable", text).scopeName)
-        .withContext(text)
-        .not.toBe("source.makefile");
+      assert.notEqual(
+        lumine.grammars.selectGrammar("executable", text).scopeName,
+        "source.makefile",
+        text,
+      );
   });
 });
